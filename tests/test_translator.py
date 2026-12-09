@@ -39,7 +39,8 @@ class TranslatorTests(unittest.TestCase):
         self.assertEqual(root.findtext(".//entry[@name='port']/number"), "443")
 
     def test_comments_are_ignored(self):
-        root = element_tree.fromstring(translate("% comment\n{ value: 1; } % tail"))
+        source = "% comment\n{ value: 1; } % tail"
+        root = element_tree.fromstring(translate(source))
         self.assertEqual(root.findtext(".//number"), "1")
 
     def test_unknown_constant_fails(self):
