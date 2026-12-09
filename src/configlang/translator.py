@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from typing import TypeAlias
-from xml.etree import ElementTree as ET
+from xml.etree import ElementTree as element_tree
 
 from lark import Lark, Transformer, UnexpectedInput, v_args
 
@@ -138,7 +138,7 @@ def _resolve(
     return value
 
 
-def _append_value(parent: ET.Element, value: Value) -> None:
+def _append_value(parent: element_tree.Element, value: Value) -> None:
     """Append one typed language value to its XML parent."""
     if isinstance(value, Number):
         try:
@@ -147,17 +147,17 @@ def _append_value(parent: ET.Element, value: Value) -> None:
             raise TranslationError(
                 f"некорректное число: {value.value}"
             ) from error
-        node = ET.SubElement(parent, "number")
+        node = element_tree.SubElement(parent, "number")
         node.text = value.value
         return
     if isinstance(value, Text):
-        node = ET.SubElement(parent, "string")
+        node = element_tree.SubElement(parent, "string")
         node.text = value.value
         return
     if isinstance(value, dict):
-        node = ET.SubElement(parent, "dictionary")
+        node = element_tree.SubElement(parent, "dictionary")
         for key, item in value.items():
-            entry = ET.SubElement(node, "entry", {"name": key})
+            entry = element_tree.SubElement(node, "entry", {"name": key})
             _append_value(entry, item)
         return
     message = f"неподдерживаемое значение: {value!r}"
@@ -181,7 +181,7 @@ def translate(source: str) -> str:
             f"ожидался один словарь, найдено: {len(root_values)}"
         )
     resolved = _resolve(root_values[0], constants, ())
-    root = ET.Element("configuration")
+    root = element_tree.Element("configuration")
     _append_value(root, resolved)
-    ET.indent(root, space="  ")
-    return ET.tostring(root, encoding="unicode", xml_declaration=True)
+    element_tree.indent(root, space="  ")
+    return element_tree.tostring(root, encoding="unicode", xml_declaration=True)

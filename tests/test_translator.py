@@ -1,7 +1,7 @@
 """Tests for parsing, constant resolution, and XML output."""
 
 import unittest
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as element_tree
 
 from configlang.translator import TranslationError, translate
 
@@ -14,7 +14,7 @@ class TranslatorTests(unittest.TestCase):
         { name: [[router & switch]]; ratio: .25; exact: 60.0;
           nested: { count: -2e+3; }; }
         """
-        root = ET.fromstring(translate(source))
+        root = element_tree.fromstring(translate(source))
         self.assertEqual(
             root.findtext(".//entry[@name='name']/string"), "router & switch"
         )
@@ -32,14 +32,14 @@ class TranslatorTests(unittest.TestCase):
         endpoint := [[secure]];
         { service: #(endpoint); listener: { port: #(port); }; }
         """
-        root = ET.fromstring(translate(source))
+        root = element_tree.fromstring(translate(source))
         self.assertEqual(
             root.findtext(".//entry[@name='service']/string"), "secure"
         )
         self.assertEqual(root.findtext(".//entry[@name='port']/number"), "443")
 
     def test_comments_are_ignored(self):
-        root = ET.fromstring(translate("% comment\n{ value: 1; } % tail"))
+        root = element_tree.fromstring(translate("% comment\n{ value: 1; } % tail"))
         self.assertEqual(root.findtext(".//number"), "1")
 
     def test_unknown_constant_fails(self):
